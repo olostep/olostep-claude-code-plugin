@@ -20,9 +20,9 @@ Turn obscure error messages into working fixes by searching the live web and rea
 When the user shares an error (via `$ARGUMENTS` or in conversation):
 
 1. Extract the core error message, framework, and version (if applicable) from the user's context.
-2. Use `mcp__olostep__answers` with a targeted query to search the live web for the error.
+2. Use `mcp__olostep__answer_create` with a targeted `task` to search the live web for the error.
    *Example: "How to fix [exact error message] in [Framework] v[Version]?"*
-3. If the answer cites a specific GitHub issue or StackOverflow thread, use `mcp__olostep__scrape_website` on that URL to read the full discussion and find the accepted solution or workaround.
+3. If the answer cites a specific GitHub issue or StackOverflow thread, use `mcp__olostep__scrape_create` with `content: "inline"` and `max_chars: 20000` on that URL to read the full discussion and find the accepted solution or workaround.
 4. Explain the root cause based on the scraped context.
 5. Provide the exact code fix or terminal commands the user needs to resolve the issue.
 

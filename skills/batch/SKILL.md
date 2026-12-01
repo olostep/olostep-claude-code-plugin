@@ -6,32 +6,29 @@ argument-hint: <url1,url2,...>
 
 # Olostep Batch Scrape
 
-Scrape up to 100,000 URLs at once with Olostep's batch processing API. Perfect for large-scale data extraction.
+Scrape a list of URLs you already have in one background job. A batch takes up to 100,000 URLs.
 
 ## Instructions
 
-When the user wants to batch scrape multiple URLs (via `$ARGUMENTS` or in conversation):
+When the user wants to scrape many URLs (via `$ARGUMENTS` or in conversation):
 
-1. Collect the list of URLs from the user.
-2. Use the `mcp__olostep__batch_scrape_urls` tool with the URL array.
-3. Default to `markdown` output format unless specified.
-4. Each URL can have an optional `custom_id` for tracking.
+1. Collect the URLs. Give each a `custom_id` when the user needs to match results back to rows.
+2. Call `mcp__olostep__batch_create` with `items`: `[{"url": "...", "custom_id": "..."}]`. One call takes up to 10,000 URLs. For up to 100,000 URLs in one batch, use the Olostep API, SDK or CLI.
+3. The batch runs in the background, usually 5-8 minutes. Poll `mcp__olostep__batch_get` until `status` is `completed`.
+4. `mcp__olostep__batch_items` lists the results (`custom_id`, `url`, `retrieve_id`). Read a page with `mcp__olostep__content_retrieve` and `content: "inline"`.
+5. Summarize counts and show a few items. Don't read every item into the conversation.
 
 ## Parameters
-- **urls_to_scrape**: Array of `{url, custom_id?}` objects (1–100,000 URLs, required)
-- **output_format**: `markdown` (default), `html`, `json`, or `text`
-- **country**: Country code for geo-targeted scraping (optional)
-- **wait_before_scraping**: Milliseconds to wait per URL (0-10000, optional)
-- **parser**: Specialized parser ID (optional)
+- **items**: `[{url, custom_id?}]` (required)
+- **country**: Country code for every page, such as `US`
+- **parser**: A parser applied to every page, such as `{"id": "@olostep/amazon-product"}`
 
 ## Examples
 
-- `/olostep:batch https://example.com/page1, https://example.com/page2` — Batch scrape 2 URLs
-- `/olostep:batch` then provide a list of URLs — Interactive batch scraping
-- Use with `/olostep:map` first to discover URLs, then batch scrape them
+- `/olostep:batch` `https://example.com/a, https://example.com/b`: scrape two URLs
+- Map a site with `/olostep:map`, then batch the URLs it found
 
 ## Tips
-- Combine with `/olostep:map` to discover URLs first, then batch scrape
-- Use `custom_id` to label URLs for easier result tracking
-- Support up to 100,000 URLs per batch
-- All URLs are processed in parallel for maximum speed
+- Confirm with the user before batching more than a few hundred URLs
+- `mcp__olostep__batch_export` gives one download link for the whole batch
+- To save every page as files, suggest the Olostep CLI: `olostep batch items <batch_id> --save <dir>`

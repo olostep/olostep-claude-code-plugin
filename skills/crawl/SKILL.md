@@ -6,32 +6,33 @@ argument-hint: <start_url> [max_pages]
 
 # Olostep Crawl
 
-Autonomously discover and scrape entire websites by following links from a starting URL.
+Crawl a site from a start URL, following links and scraping each page. Use it for a docs section, a blog or a knowledge base.
 
 ## Instructions
 
-When the user wants to crawl a website (via `$ARGUMENTS` or in conversation):
+When the user wants to crawl a site (via `$ARGUMENTS` or in conversation):
 
-1. Use the `mcp__olostep__create_crawl` tool with the starting URL.
-2. Default to `max_pages: 10` unless the user specifies otherwise.
-3. Default to `markdown` output format unless specified.
-4. Inform the user that crawling follows links automatically.
+1. Call `mcp__olostep__crawl_create` with `start_url` and `max_pages`. Use `max_pages: 10` unless the user says otherwise. `max_pages` also caps the cost.
+2. To stay in one section, set `include_urls` (for example `["/docs/**"]`) and `exclude_urls`.
+3. The crawl runs in the background, usually 1-10 minutes. Poll `mcp__olostep__crawl_get` until `status` is `completed`.
+4. `mcp__olostep__crawl_pages` lists the crawled pages (`url` and `retrieve_id`). Read a page with `mcp__olostep__content_retrieve` and `content: "inline"`.
+5. Summarize what was crawled and read individual pages only when needed.
 
 ## Parameters
-- **start_url**: Starting URL for the crawl (required)
-- **max_pages**: Maximum pages to crawl (default: 10)
-- **output_format**: `markdown` (default), `html`, `json`, or `text`
-- **country**: Country code for geo-targeted crawling (optional)
-- **parser**: Specialized parser ID (optional)
+- **start_url**: Where the crawl starts (required)
+- **max_pages**: Most pages to crawl (required)
+- **max_depth**: How many links deep to follow
+- **include_urls** / **exclude_urls**: Path globs to follow or skip. Excludes win over includes
+- **include_subdomain**: Also follow subdomains
+- **scrape_options**: How each page is scraped, such as `{"formats": ["markdown"]}`
 
 ## Examples
 
-- `/olostep:crawl https://docs.example.com` — Crawl documentation site (10 pages)
-- `/olostep:crawl https://example.com/blog 50` — Crawl up to 50 blog pages
-- `/olostep:crawl https://example.com json` — Crawl and get JSON output
+- `/olostep:crawl` `https://docs.example.com`: crawl 10 pages of the docs
+- `/olostep:crawl` `https://example.com/blog 50`: crawl up to 50 blog pages
 
 ## Tips
-- Start with a small `max_pages` to test, then increase
-- Use on documentation sites, blogs, or product catalogs
-- Combine with `/olostep:map` first to see what URLs exist before crawling
-- To read only the starting page, use `/olostep:scrape` instead
+- Confirm with the user before crawling more than a few hundred pages
+- Map the site first with `/olostep:map` to pick the right `include_urls`
+- To save every page as files, suggest the Olostep CLI: `olostep crawl pages <crawl_id> --save <dir>`
+- To read only one page, use `/olostep:scrape` instead

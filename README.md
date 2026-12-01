@@ -1,6 +1,6 @@
 # Olostep Plugin for Claude Code
 
-Turn any website into clean, LLM-ready markdown or structured data. Olostep integrates powerful web scraping, crawling, search, and AI-powered answers directly into Claude Code.
+Turn any website into clean, LLM-ready markdown or structured data, and manage your Olostep account, directly from Claude Code. The plugin connects to Olostep's hosted MCP server: sign in with your Olostep account, no API key to paste.
 
 ## Features
 
@@ -10,6 +10,7 @@ Turn any website into clean, LLM-ready markdown or structured data. Olostep inte
 - **Map** — Discover all URLs on a site for analysis
 - **Batch** — Scrape up to 100,000 URLs in parallel
 - **AI Answers** — Get AI-powered answers with citations and sources
+- **Account** — Check credits, usage, API keys, plan and team from the chat
 
 All with automatic JavaScript rendering, anti-bot handling, and proxy rotation built in.
 
@@ -31,23 +32,24 @@ claude plugin add olostep/olostep-claude-code-plugin
 
 ## Setup
 
-After installing, run `/olostep:setup` to configure your API key.
+After installing, sign in once:
 
-1. Get your free API key at [olostep.com/auth](https://olostep.com/auth)
-2. Run `/olostep:setup` and paste your key
-3. Start scraping!
+1. Run `/mcp`, select **olostep** and choose **Authenticate**
+2. Sign in to Olostep in the browser (new accounts get 500 free credits) and approve the connection
+3. Start scraping! `/olostep:setup` walks you through these steps if you get stuck
 
 ## Available Commands
 
 | Command | Description |
 |---------|-------------|
-| `/olostep:setup` | Configure your Olostep API key |
+| `/olostep:setup` | Sign in to Olostep and check the connection |
 | `/olostep:scrape` | Extract content from a single webpage |
 | `/olostep:search` | Search the web for information |
 | `/olostep:crawl` | Crawl an entire website from a start URL |
 | `/olostep:map` | Discover all URLs on a website |
 | `/olostep:batch` | Batch scrape up to 100,000 URLs |
 | `/olostep:answers` | Get AI-powered answers with citations |
+| `/olostep:account` | Check credits, usage, API keys, plan and team |
 
 ## Usage Examples
 
@@ -81,28 +83,46 @@ After installing, run `/olostep:setup` to configure your API key.
 /olostep:answers What are the pricing plans for [product]?
 ```
 
+### Check your credits
+```
+/olostep:account How many credits do I have left?
+```
+
 ## MCP Tools
 
-You can also use Olostep's tools directly in conversation. Ask Claude to scrape a URL, search the web, gather competitive research, or extract structured data. The following MCP tools are available:
+You can also use Olostep's tools directly in conversation. Ask Claude to scrape a URL, search the web, check your credits or create an API key. The hosted server (`https://use.olostep.com/mcp`) has tools for most of the Olostep dashboard. The main ones:
 
 | Tool | Description |
 |------|-------------|
-| `scrape_website` | Extract content from a single URL (markdown, HTML, JSON, text) |
-| `search_web` | Search the web: URL, title and description per result, optionally with page content |
-| `answers` | AI-powered answers with citations |
-| `batch_scrape_urls` | Batch scrape up to 100,000 URLs |
-| `get_batch_results` | Get the pages of a batch, a set at a time |
-| `create_crawl` | Autonomously crawl a website |
-| `get_crawl_results` | Get the pages of a crawl, a set at a time |
-| `create_map` | Discover all URLs on a site |
+| `scrape_create` | Scrape one URL (markdown, HTML, text, JSON, screenshot) |
+| `search_create` | Search the web: URL, title and description per result, optionally with page content |
+| `answer_create` | AI-powered answers with sources, optionally as JSON |
+| `extraction_run` | Extract structured fields from one page |
+| `map_create` | List a site's URLs |
+| `crawl_create` | Crawl a website from a start URL |
+| `batch_create` | Scrape a list of URLs in one background job |
+| `content_retrieve` | Read a page already scraped, crawled or batched (no credits) |
+| `credits_balance` | Your credit balance, plan and expiry |
+| `credits_history` | Daily credit usage |
+| `api_keys_list` / `api_keys_create` | List or create API keys |
+| `docs_search` | Search the Olostep docs and pricing pages |
 
 ## Configuration
 
-The plugin is configured via the MCP server. Environment variables:
+The plugin's `.mcp.json` adds the hosted server:
 
-| Variable | Required | Description |
-|----------|----------|-------------|
-| `OLOSTEP_API_KEY` | Yes | Your Olostep API key from [olostep.com/auth](https://olostep.com/auth) |
+```json
+{
+  "mcpServers": {
+    "olostep": {
+      "type": "http",
+      "url": "https://use.olostep.com/mcp"
+    }
+  }
+}
+```
+
+No API key or environment variable is needed. To switch accounts, clear the olostep authentication in `/mcp` and sign in again. Your own code still uses an API key: create one with `/olostep:account` or in the [dashboard](https://www.olostep.com/dashboard/api-keys).
 
 ## Pricing
 
@@ -114,8 +134,8 @@ The plugin is configured via the MCP server. Environment variables:
 
 - [Olostep Website](https://olostep.com)
 - [API Documentation](https://docs.olostep.com)
-- [Get API Key](https://olostep.com/auth)
-- [MCP Server on npm](https://www.npmjs.com/package/olostep-mcp)
+- [Sign up](https://olostep.com/auth)
+- [Hosted MCP server](https://use.olostep.com/mcp)
 - [GitHub](https://github.com/olostep)
 
 ## License

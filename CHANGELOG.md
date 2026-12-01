@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 (2026-11-30)
+
+### Changed
+
+- The plugin now connects to Olostep's hosted MCP server, `https://use.olostep.com/mcp`, instead of running `olostep-mcp` locally with an API key. Users sign in with their Olostep account in the browser (`/mcp` → olostep → Authenticate); `OLOSTEP_API_KEY` is no longer needed for the MCP tools.
+- Skills use the hosted server's tool names: `scrape_create`, `search_create`, `answer_create`, `map_create`, `crawl_create` with `crawl_get` and `crawl_pages`, `batch_create` with `batch_get` and `batch_items`, and `content_retrieve` to read stored pages. Scrape and retrieve return links by default; skills pass `content: "inline"` when they need the page text.
+- `/olostep:setup` walks through sign-in instead of asking for an API key.
+- The integrate skill's REST example for answers sends `json_format` (the API field) instead of `json`. Its MCP section points to the hosted server, and its migration notes no longer name other providers.
+
+### Added
+
+- `/olostep:account`: check credits, daily usage, API keys, plan and team, and create API keys, from the chat.
+- An integrity test that fails if a skill uses a retired tool name from the old server.
+
 ## 1.0.1 (2026-11-22)
 
 ### Fixed

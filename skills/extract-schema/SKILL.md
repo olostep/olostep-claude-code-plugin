@@ -20,8 +20,8 @@ Turn any unstructured webpage into perfectly formatted JSON or TypeScript object
 When the user provides a URL and a schema (via `$ARGUMENTS` or in conversation):
 
 1. Review the TypeScript interface, JSON schema, or data shape requested by the user.
-2. Scrape the target URL using `mcp__olostep__scrape_website` (use `output_format: markdown` — it's optimized for LLM parsing).
-3. If scraping multiple pages (like a list of profiles), use `mcp__olostep__batch_scrape_urls`.
+2. Scrape the target URL using `mcp__olostep__scrape_create` with `content: "inline"` and `max_chars: 20000` (markdown is easiest to parse). For a few named fields on one page, `mcp__olostep__extraction_run` with a `schema` returns them as JSON directly.
+3. If scraping multiple pages (like a list of profiles), use `mcp__olostep__batch_create`, poll `mcp__olostep__batch_get` until it completes, then read each item with `mcp__olostep__content_retrieve` (`content: "inline"`).
 4. Parse the extracted markdown and map it strictly to the requested schema.
 5. Output the result as a raw JSON code block, or write it directly to a `.json` or `.ts` file if requested.
 
@@ -46,5 +46,5 @@ When the user provides a URL and a schema (via `$ARGUMENTS` or in conversation):
 ## Tips
 - Markdown format strips out HTML noise, making extraction accurate and cost-efficient
 - If data is missing from the page, use `null` or omit the field as defined by the schema — never hallucinate data
-- For many URLs, always use `batch_scrape_urls` for speed
+- For many URLs, always use `batch_create` for speed
 - Use `wait_before_scraping: 3000` for e-commerce or directory sites that load data via client-side fetching

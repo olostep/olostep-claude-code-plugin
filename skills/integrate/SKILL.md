@@ -13,7 +13,7 @@ Analyze the user's codebase, detect their stack, and write a complete, working O
 - User says "integrate Olostep", "add Olostep to my project", "set up Olostep SDK", or "I want web scraping in my app"
 - User runs `/olostep:integrate` with or without an API key
 - User wants to add web search, scraping, crawling, or AI answers to an existing codebase
-- User is migrating from another scraping provider (Firecrawl, Apify, Browserbase, ScrapingBee, etc.)
+- User is migrating from another scraping provider
 
 ## Instructions
 
@@ -241,7 +241,7 @@ const response2 = await fetch('https://api.olostep.com/v1/answers', {
   },
   body: JSON.stringify({
     task: 'What is the latest book by J.K. Rowling?',
-    json: { book_title: '', author: '', release_date: '' },
+    json_format: { book_title: '', author: '', release_date: '' },
   }),
 });
 const answer2 = await response2.json();
@@ -826,37 +826,17 @@ print(answer)
 
 If the user is also using Claude Code or Cursor, set up the MCP server config alongside the SDK integration.
 
-**Claude Code** — add to `.claude/settings.json` or global Claude config:
-```json
-{
-  "mcpServers": {
-    "olostep": {
-      "command": "npx",
-      "args": ["-y", "olostep-mcp"],
-      "env": {
-        "OLOSTEP_API_KEY": "<API_KEY>"
-      }
-    }
-  }
-}
-```
+Olostep's hosted MCP server is `https://use.olostep.com/mcp`. The user signs in with their Olostep account in the browser; no API key goes in the MCP config.
 
-**Cursor** — add to `.cursor/mcp.json`:
-```json
-{
-  "mcpServers": {
-    "olostep": {
-      "command": "npx",
-      "args": ["-y", "olostep-mcp"],
-      "env": {
-        "OLOSTEP_API_KEY": "<API_KEY>"
-      }
-    }
-  }
-}
+**Claude Code**: the Olostep plugin already includes the server. Without the plugin:
+```bash
+claude mcp add --transport http olostep https://use.olostep.com/mcp
 ```
+Then run `/mcp`, select **olostep** and choose **Authenticate**.
 
-MCP tools available: `scrape_website`, `search_web`, `answers`, `batch_scrape_urls`, `get_batch_results`, `create_crawl`, `get_crawl_results`, `create_map`.
+**Other MCP clients**: add `https://use.olostep.com/mcp` as a remote (Streamable HTTP) server and sign in when the client asks.
+
+The server's main web tools are `scrape_create`, `search_create`, `answer_create`, `extraction_run`, `map_create`, `crawl_create`, `batch_create` and `content_retrieve`. It also has account tools for credits, usage, API keys, billing and team (`credits_balance`, `api_keys_list` and more).
 
 ---
 
@@ -865,7 +845,7 @@ MCP tools available: `scrape_website`, `search_web`, `answers`, `batch_scrape_ur
 After writing all code:
 
 1. Run the install command (`npm install` / `pip install`) if not already done.
-2. Run a quick test — use the Olostep MCP tools to scrape a simple URL (like `https://example.com`) to verify the API key works.
+2. Run a quick test: run the new code once against a simple URL (like `https://example.com`) to verify the API key works. The MCP server signs in separately and doesn't use this key.
 3. Show the user a summary of what was created:
    - Files created or modified
    - SDK installed
@@ -878,14 +858,13 @@ After writing all code:
 
 ## Migration from other providers
 
-If the user is migrating from another scraping API:
+If the user is migrating from another scraping API, the general pattern is:
 
-| From | Migration notes |
-|------|----------------|
-| **Firecrawl** | `FirecrawlApp.scrape_url()` → `client.scrapes.create()`, `FirecrawlApp.crawl_url()` → `client.crawls.create()`, `FirecrawlApp.map_url()` → `client.maps.create()` |
-| **Apify** | Replace Actor runs with Olostep endpoints. `ApifyClient.actor().call()` → `client.scrapes.create()` or `client.batches.create()` |
-| **ScrapingBee** | Replace `ScrapingBeeClient.get()` → `client.scrapes.create()` with `waitBeforeScraping` for JS rendering |
-| **Browserbase** | Replace session-based scraping → `client.scrapes.create()` with `actions` for interaction |
+- Replace provider-specific scrape calls → `client.scrapes.create()`
+- Replace provider-specific crawl calls → `client.crawls.create()`
+- Replace provider-specific map/sitemap calls → `client.maps.create()`
+- Replace actor/session-based patterns → `client.scrapes.create()` with `actions` for interaction
+- Replace batch/parallel patterns → `client.batches.create()`
 
 ## Tips
 - For JS-heavy sites (SPAs, React apps), always use `waitBeforeScraping: 2000` or higher
@@ -902,7 +881,7 @@ If the user is migrating from another scraping API:
 - Python SDK docs: https://docs.olostep.com/sdks/python
 - API Reference: https://docs.olostep.com/api-reference/scrapes/create
 - Features overview: https://docs.olostep.com/get-started/welcome
-- MCP Server: https://github.com/olostep/olostep-mcp-server
+- MCP Server (hosted, sign in with your Olostep account): https://use.olostep.com/mcp
 - LangChain integration: https://docs.olostep.com/integrations/langchain
 - CrewAI integration: https://docs.olostep.com/integrations/crewai
 - Parsers list: https://docs.olostep.com/features/structured-content/parsers

@@ -6,31 +6,33 @@ argument-hint: <url> [format]
 
 # Olostep Scrape
 
-Extract content from a single webpage URL using Olostep's web scraping API with JavaScript rendering and anti-bot handling.
+Read one web page as clean markdown. Olostep renders JavaScript and handles anti-bot protection.
 
 ## Instructions
 
-When the user provides a URL (via `$ARGUMENTS` or in conversation):
+When the user gives a URL (via `$ARGUMENTS` or in conversation):
 
-1. Use the `mcp__olostep__scrape_website` tool to scrape the URL.
-2. Default to `markdown` format unless the user specifies otherwise (html, json, text).
-3. If the page has dynamic content, suggest using `wait_before_scraping` (e.g., 2000ms).
-4. If the user needs geo-targeted content, ask for a country code (e.g., US, GB, CA).
+1. Call `mcp__olostep__scrape_create` with `url_to_scrape`. Set `content: "inline"` to get the page text in the reply. Without it, the tool returns hosted links and sizes only.
+2. Keep the default markdown unless the user wants another format.
+3. If the page comes back empty or half loaded, retry with `wait_before_scraping: 3000`.
+4. For a country's version of a page, set `country` (for example `GB`).
+5. For specific fields instead of the whole page, use `mcp__olostep__extraction_run` (see `/olostep:extract-schema`).
 
 ## Parameters
-- **url**: The webpage URL to scrape (required)
-- **output_format**: `markdown` (default), `html`, `json`, or `text`
-- **country**: Country code for geo-targeted scraping (optional)
-- **wait_before_scraping**: Milliseconds to wait for JS rendering (0-10000, optional)
-- **parser**: Specialized parser ID like `@olostep/amazon-product` (optional)
+- **url_to_scrape**: The page URL (required)
+- **content**: `"inline"` to read the page text here; `max_chars` caps it (default 4,000, up to 20,000)
+- **formats**: `markdown` (default), `html`, `text`, `json`, `raw_pdf` or `screenshot`. `json` needs `parser` or `llm_extract`
+- **wait_before_scraping**: Milliseconds to wait for the page to load (0-60,000)
+- **country**: Country code such as `US`, `GB` or `CA`
+- **parser**: A parser for a known site, such as `{"id": "@olostep/amazon-product"}`
 
 ## Examples
 
-- `/olostep:scrape https://example.com` — Get page content as markdown
-- `/olostep:scrape https://example.com/product json` — Get structured JSON
-- `/olostep:scrape https://amazon.com/dp/B0... with the amazon-product parser` — Use specialized parser
+- `/olostep:scrape` `https://example.com`: the page as markdown
+- `/olostep:scrape` `https://example.com/pricing as html`: the page's HTML
+- `/olostep:scrape` `https://amazon.com/dp/B0... with the amazon-product parser`: structured product data
 
 ## Tips
-- For JavaScript-heavy sites (SPAs), use `wait_before_scraping: 2000`
-- Use specialized parsers for popular platforms (Amazon, LinkedIn, etc.)
-- Olostep handles anti-bot protections and proxy rotation automatically
+- Every result has a `retrieve_id`. `mcp__olostep__content_retrieve` reads the stored page again for free.
+- Hosted links are public for about 7 days. Share them only with the user who asked.
+- To save pages as files, suggest the Olostep CLI: `olostep scrape <url> --save <dir>`.

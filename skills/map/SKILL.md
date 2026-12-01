@@ -6,31 +6,33 @@ argument-hint: <website_url>
 
 # Olostep Map
 
-Discover all URLs on a website. Useful for site analysis, content auditing, and planning what to scrape.
+List a site's URLs without their content. Use it to plan what to scrape, find a section, or feed a batch.
 
 ## Instructions
 
-When the user wants to map a website (via `$ARGUMENTS` or in conversation):
+When the user wants a site's URLs (via `$ARGUMENTS` or in conversation):
 
-1. Use the `mcp__olostep__create_map` tool with the website URL.
-2. If the user wants to filter URLs, use `search_query`, `include_url_patterns`, or `exclude_url_patterns`.
-3. Use `top_n` to limit results if the site is large.
-4. Present the discovered URLs in an organized format.
+1. Call `mcp__olostep__map_create` with the site `url`.
+2. To find specific pages, set `search_query` (for example `pricing` or `api reference`). Results are ranked by it.
+3. To narrow by path, set `include_urls` or `exclude_urls` globs such as `/blog/**`.
+4. The tool returns the total count and the first URLs (`limit`, default 100, up to 1,000). Don't try to list a whole large site here.
+5. Present the URLs grouped by section.
 
 ## Parameters
-- **website_url**: Website URL to map (required)
-- **search_query**: Filter URLs by keyword, e.g., "blog" (optional)
-- **top_n**: Limit number of URLs returned (optional)
-- **include_url_patterns**: Glob patterns to include, e.g., `/blog/**` (optional)
-- **exclude_url_patterns**: Glob patterns to exclude, e.g., `/admin/**` (optional)
+- **url**: The site URL (required)
+- **search_query**: Rank URLs by this query
+- **include_urls** / **exclude_urls**: Path globs to keep or skip, such as `/docs/**`
+- **top_n**: Most URLs to find
+- **limit**: How many of the found URLs to return here (default 100, up to 1,000)
+- **include_subdomain**: Also list subdomains
 
 ## Examples
 
-- `/olostep:map https://example.com` — Discover all URLs on a site
-- `/olostep:map https://example.com blog` — Find only blog-related URLs
-- `/olostep:map https://docs.example.com` — Map documentation structure
+- `/olostep:map` `https://example.com`: list the site's URLs
+- `/olostep:map` `https://docs.example.com authentication`: find the auth pages in a docs site
+- `/olostep:map` `https://example.com /blog/**`: only blog URLs
 
 ## Tips
-- Use mapping before crawling to understand site structure
-- Filter with include/exclude patterns for large sites
-- Combine with `/olostep:batch` to scrape discovered URLs
+- Map before a crawl to see the site's structure
+- Feed the URLs into `/olostep:batch` to scrape them
+- For the full list of a large site, suggest the Olostep CLI: `olostep map <url> --save <dir>`

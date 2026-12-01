@@ -3,7 +3,8 @@ Static integrity tests for all SKILL.md files in the plugin.
 
 Checks:
 - Python code blocks are syntactically valid (AST parse)
-- MCP tool references match registered tool names in olostep-mcp
+- MCP tool references match tool names on the hosted Olostep MCP server
+- No skill uses a retired tool name from the old olostep-mcp server
 - No stale/deprecated parameter names in code examples
 - Required frontmatter fields are present
 """
@@ -13,7 +14,9 @@ import re
 import pytest
 
 from conftest import (
+    BACKTICK_TOOL_PATTERN,
     KNOWN_MCP_TOOLS,
+    RETIRED_MCP_TOOLS,
     MCP_REF_PATTERN,
     PYTHON_BLOCK_RE,
     SKILLS_DIR,
@@ -55,7 +58,7 @@ def test_no_stale_params(skill_file):
 def test_mcp_tool_references_valid(skill_file):
     """
     Any mcp__olostep__<tool> reference in the file must match a real tool
-    registered by the olostep-mcp npm package.
+    served by the hosted Olostep MCP server (use.olostep.com/mcp).
     """
     content = skill_file.read_text(encoding="utf-8")
     refs = MCP_REF_PATTERN.findall(content)
@@ -63,6 +66,17 @@ def test_mcp_tool_references_valid(skill_file):
     assert not unknown, (
         f"Unknown MCP tool(s) {unknown} in {skill_file.relative_to(SKILLS_DIR.parent)}\n"
         f"Known tools: {sorted(KNOWN_MCP_TOOLS)}"
+    )
+
+
+@pytest.mark.parametrize("skill_file", all_skill_files(), ids=lambda f: f.parent.name)
+def test_no_retired_tool_names(skill_file):
+    """Skills must use the hosted server's tool names, not the old olostep-mcp ones."""
+    content = skill_file.read_text(encoding="utf-8")
+    used = set(MCP_REF_PATTERN.findall(content)) | set(BACKTICK_TOOL_PATTERN.findall(content))
+    retired = sorted(used & RETIRED_MCP_TOOLS)
+    assert not retired, (
+        f"Retired tool name(s) {retired} in {skill_file.relative_to(SKILLS_DIR.parent)}"
     )
 
 

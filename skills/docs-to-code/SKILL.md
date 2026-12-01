@@ -20,9 +20,9 @@ Turn any documentation URL into working, tested code. Scrape the real docs, unde
 
 When the user provides a docs URL and a coding goal (via `$ARGUMENTS` or in conversation):
 
-1. **Scrape the docs page**: Use `mcp__olostep__scrape_website` with `output_format: markdown`, `wait_before_scraping: 2000`.
-2. **If docs span multiple pages**: Use `mcp__olostep__create_map` (with a `search_query`) to find sub-pages (auth, endpoints, types, errors), then scrape the relevant ones.
-3. **For entire doc sites**: Use `mcp__olostep__create_crawl` with `max_pages: 15` to ingest a full docs section.
+1. **Scrape the docs page**: Use `mcp__olostep__scrape_create` with `content: "inline"` and `max_chars: 20000`, plus `wait_before_scraping: 2000` for JavaScript-heavy docs.
+2. **If docs span multiple pages**: Use `mcp__olostep__map_create` (with a `search_query`) to find sub-pages (auth, endpoints, types, errors), then scrape the relevant ones.
+3. **For entire doc sites**: Use `mcp__olostep__crawl_create` with `max_pages: 15` and an `include_urls` glob for the section. Poll `mcp__olostep__crawl_get` until it completes, list pages with `mcp__olostep__crawl_pages`, and read the ones you need with `mcp__olostep__content_retrieve` (`content: "inline"`).
 4. **Parse the API surface**: Extract endpoints, parameters (required vs optional), auth patterns, request/response shapes, error codes.
 5. **Write the code**: Use exactly what's in the docs. Include correct imports, auth setup, TypeScript types derived from the docs' response shapes, and error handling for documented error codes.
 6. **Cite the source**: Link to the doc page you scraped so the user can verify.

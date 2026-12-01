@@ -21,25 +21,25 @@ Do thorough, multi-source web research and present findings as structured, actio
 
 When the user asks a research question (via `$ARGUMENTS` or in conversation):
 
-1. **Quick answer**: Use `mcp__olostep__answers` with a `json` schema for structured, cited results.
-2. **Deep dive**: Scrape the most relevant sources with `mcp__olostep__scrape_website` for full detail.
-3. **Multi-site comparison**: Use `mcp__olostep__batch_scrape_urls` on competitors' pricing/features/docs pages.
-4. **Site-specific research**: Use `mcp__olostep__create_map` with a `search_query` to find relevant pages within a specific site.
+1. **Quick answer**: Use `mcp__olostep__answer_create` with a `json_schema` for structured, cited results.
+2. **Deep dive**: Scrape the most relevant sources with `mcp__olostep__scrape_create` (`content: "inline"`) for full detail.
+3. **Multi-site comparison**: Use `mcp__olostep__batch_create` on each option's pricing, features or docs pages.
+4. **Site-specific research**: Use `mcp__olostep__map_create` with a `search_query` to find relevant pages within a specific site.
 5. **Synthesise and recommend**: Present findings as a table, structured JSON, or clear recommendation — always end with a recommendation, don't just list facts.
 
 ## Real developer workflows
 
 **"Help me pick a tool"**
 > "Compare Prisma, Drizzle, and Kysely for a serverless TypeScript API. Which should I use?"
-→ `answers` with a structured JSON schema → detailed comparison → clear recommendation based on the user's constraints.
+→ `answer_create` with a structured JSON schema → detailed comparison → clear recommendation based on the user's constraints.
 
 **"Competitive intelligence"**
-> "I'm building a Firecrawl alternative. What do Firecrawl, Apify, and Browserbase offer, and where are the gaps?"
-→ `answers` for broad overview → batch scrape each competitor's pricing + features pages → gap analysis with actionable insights.
+> "I'm evaluating web scraping APIs. What do the top 5 providers offer, what do they charge, and where are the gaps?"
+→ `answer_create` for broad overview → batch scrape each competitor's pricing + features pages → gap analysis with actionable insights.
 
 **"Build vs buy"**
 > "Should I build my own auth or use Clerk/Auth0/Supabase Auth? B2B SaaS with SSO."
-→ `answers` with schema covering cost, SSO support, migration difficulty, vendor lock-in → recommendation.
+→ `answer_create` with schema covering cost, SSO support, migration difficulty, vendor lock-in → recommendation.
 
 **"Is this production-ready?"**
 > "Is Bun production-ready in 2026? I want to replace Node in our API."
@@ -47,7 +47,7 @@ When the user asks a research question (via `$ARGUMENTS` or in conversation):
 
 **"Vendor evaluation"**
 > "Compare Pinecone, Weaviate, Qdrant, and Milvus for a RAG pipeline with 10M documents."
-→ `answers` for capabilities overview → batch scrape each vendor's pricing page → comparison with scale requirements.
+→ `answer_create` for capabilities overview → batch scrape each vendor's pricing page → comparison with scale requirements.
 
 ## Chain with other skills
 
@@ -57,7 +57,7 @@ When the user asks a research question (via `$ARGUMENTS` or in conversation):
 - **research → crawl**: For deep technical research, crawl an entire engineering blog or docs site.
 
 ## Tips
-- Always use a `json` schema with `answers` — structured output makes comparisons fair and usable
+- Always use a `json_schema` with `answer_create` — structured output makes comparisons fair and usable
 - Always end with a recommendation — users want a decision, not just a list of facts
-- For competitive research, scrape actual pricing/features pages — `answers` gives good overviews but may miss fine print
+- For competitive research, scrape actual pricing/features pages — `answer_create` gives good overviews but may miss fine print
 - Share citation URLs so users can verify and explore deeper

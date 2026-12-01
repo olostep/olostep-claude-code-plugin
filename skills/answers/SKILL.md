@@ -4,31 +4,31 @@ description: Get AI-powered answers with citations and sources from the web usin
 argument-hint: <question>
 ---
 
-# Olostep AI Answers
+# Olostep Answers
 
-Search the web and get AI-powered answers with sources and citations. Optionally specify a JSON schema for structured output.
+Research a question on the live web and get an answer with its sources, optionally as JSON in the shape you want.
 
 ## Instructions
 
-When the user asks a question they want answered from the web (via `$ARGUMENTS` or in conversation):
+When the user asks a question to answer from the web (via `$ARGUMENTS` or in conversation):
 
-1. Use the `mcp__olostep__answers` tool with the user's question as the `task`.
-2. If the user wants structured output, pass a JSON schema via the `json` parameter.
-3. Present the answer with its citations and sources clearly.
+1. Call `mcp__olostep__answer_create` with the question as `task`.
+2. For structured output, pass `json_schema`: an object whose keys are the fields you want, with empty values, such as `{"ceo": "", "founded": ""}`.
+3. The answer is in `result.json_content` (a JSON string) with its sources. Present the answer and cite the sources.
+4. Fields the web could not confirm come back as `NOT_FOUND`. Say so instead of guessing.
 
 ## Parameters
-- **task**: The question or task to answer using web data (required)
-- **json**: JSON schema or description of desired output shape (optional). Example: `{"book_title": "", "author": "", "release_date": ""}`
+- **task**: The question or research task (required)
+- **json_schema**: The shape of the answer, such as `{"name": "", "price": "", "features": []}`
 
 ## Examples
 
-- `/olostep:answers What are the top AI frameworks in 2026?` — Get an AI answer with citations
-- `/olostep:answers Find the founders of [company]` — Research with sources
-- `/olostep:answers Compare pricing of [product A] vs [product B]` — Comparative analysis
-- With structured output: Ask about products and specify `{"name": "", "price": "", "features": []}` as the JSON schema
+- `/olostep:answers` `Who is the CEO of Stripe and when was it founded?`
+- `/olostep:answers` `What does the Vercel Pro plan cost per month?`
+- `/olostep:answers` `Latest stable version of Next.js` with `{"version": "", "release_date": ""}`
 
 ## Tips
-- Great for research questions, competitive analysis, and fact-checking
-- Use structured JSON output for consistent, parseable responses
-- Citations include source URLs so you can verify information
-- Combine with `/olostep:scrape` for deeper dives into cited sources
+- Use `json_schema` when the answer goes into code or a table
+- For a list of items on one page (a price table, latest posts), scrape that page instead
+- `mcp__olostep__answer_get` reads a past answer again for free
+- Combine with `/olostep:scrape` to read a cited source in full
